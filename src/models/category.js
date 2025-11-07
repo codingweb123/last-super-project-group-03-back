@@ -6,7 +6,7 @@ const categorySchema = new Schema(
 			type: String,
 			required: true,
 		},
-		cover: {
+		image: {
 			type: String,
 			required: false,
 			default:

@@ -2,15 +2,30 @@ import { Schema, model } from "mongoose"
 
 const userSchema = new Schema(
 	{
-		name: {
+		firstName: {
 			type: String,
 			required: true,
+			trim: true,
+		},
+		lastName: {
+			type: String,
+			required: false,
 			trim: true,
 		},
 		phone: {
 			type: String,
 			required: true,
 			unique: true,
+			trim: true,
+		},
+		city: {
+			type: String,
+			required: false,
+			trim: true,
+		},
+		postalOffice: {
+			type: Number,
+			required: false,
 			trim: true,
 		},
 		password: {
@@ -26,6 +41,12 @@ const userSchema = new Schema(
 			type: String,
 			required: false,
 			default: "",
+		},
+		role: {
+			type: String,
+			required: false,
+			enum: ["user", "admin"],
+			default: "user",
 		},
 	},
 	{

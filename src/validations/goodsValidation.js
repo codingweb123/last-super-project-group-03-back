@@ -1,7 +1,7 @@
 import { Joi, Segments } from "celebrate"
 import { isValidObjectId } from "mongoose"
 
-const objectIdValidator = (value, helpers) => {
+export const objectIdValidator = (value, helpers) => {
 	return !isValidObjectId(value) ? helpers.message("Invalid id format") : value
 }
 
@@ -17,9 +17,32 @@ export const getAllGoodsSchema = {
 		page: Joi.number().integer().min(1).default(1),
 		perPage: Joi.number().integer().min(5).max(20).default(8),
 		search: Joi.string().trim().allow(""),
-		sex: Joi.string().valid("male", "female", "unisex"),
+		gender: Joi.string().valid("men", "women", "unisex"),
 		price: Joi.string(),
 		color: Joi.string(),
 		sizes: Joi.string(),
+	}),
+}
+
+export const getCategoriesSchema = {
+	[Segments.QUERY]: Joi.object({
+		page: Joi.number().integer().min(1).default(1),
+		perPage: Joi.number().integer().min(6).max(20).default(6),
+	}),
+}
+
+export const getFeedbacksSchema = {
+	[Segments.QUERY]: Joi.object({
+		page: Joi.number().integer().min(1).default(1),
+		perPage: Joi.number().integer().min(6).max(20).default(6),
+		goodId: Joi.string().custom(objectIdValidator),
+	}),
+}
+
+export const createFeedbackSchema = {
+	[Segments.BODY]: Joi.object({
+		page: Joi.number().integer().min(1).default(1),
+		perPage: Joi.number().integer().min(6).max(20).default(6),
+		goodId: Joi.string().custom(objectIdValidator),
 	}),
 }

@@ -27,3 +27,21 @@ export const updateUserAvatar = async (req, res) => {
 
 	res.status(200).json({ url: user.avatar })
 }
+
+export const updateUserData = async (req, res) => {
+	const { firstName, lastName, phone, city, postalOffice } = req.body
+
+	const user = await User.findByIdAndUpdate(
+		req.user._id,
+		{
+			firstName,
+			lastName,
+			phone,
+			city,
+			postalOffice,
+		},
+		{ new: true }
+	)
+
+	res.status(200).json(user)
+}

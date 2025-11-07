@@ -1,44 +1,96 @@
 import { Router } from "express"
 import { authenticate } from "../middleware/authenticate.js"
-import { updateUserAvatar } from "../controllers/userController.js"
+import {
+	updateUserAvatar,
+	updateUserData,
+} from "../controllers/userController.js"
 import { upload } from "../middleware/multer.js"
+import { updateUserDataSchema } from "../validations/userValidation.js"
+import { celebrate } from "celebrate"
 
 const router = Router()
 
 /**
  * @swagger
- * /users/me/avatar:
+ * components:
+ *   schemas:
+ *     User:
+ *       type: object
+ *       properties:
+ *         _id:
+ *           type: string
+ *           format: objectId
+ *         firstName:
+ *           type: string
+ *         lastName:
+ *           type: string
+ *           nullable: true
+ *         phone:
+ *           type: string
+ *         city:
+ *           type: string
+ *           nullable: true
+ *         postalOffice:
+ *           type: number
+ *           nullable: true
+ *         avatar:
+ *           type: string
+ *         avatar_id:
+ *           type: string
+ *         role:
+ *           type: string
+ *           enum: [user, admin]
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ */
+
+
+/**
+ * @swagger
+ * /users/me:
  *   patch:
  *     tags:
  *       - User Routes
- *     summary: Update current user's avatar
- *     description: Uploads a new avatar for the authenticated user. Replaces the previous avatar if it exists.
+ *     summary: Update current user's data
+ *     description: Updates the authenticated user's profile information
  *     security:
  *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
- *         multipart/form-data:
+ *         application/json:
  *           schema:
  *             type: object
  *             properties:
- *               avatar:
+ *               firstName:
  *                 type: string
- *                 format: binary
- *                 description: New avatar image file
+ *                 minLength: 2
+ *                 maxLength: 32
+ *               lastName:
+ *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 32
+ *               phone:
+ *                 type: string
+ *                 pattern: "^[0-9]{10,13}$"
+ *               city:
+ *                 type: string
+ *               postalOffice:
+ *                 type: number
+ *                 minimum: 1
  *     responses:
  *       200:
- *         description: Avatar updated successfully
+ *         description: Updated user data
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 url:
- *                   type: string
- *                   description: URL of the uploaded avatar
+ *               $ref: '#/components/schemas/User'
  *       400:
- *         description: No file provided
+ *         description: Invalid input data
  *         content:
  *           application/json:
  *             schema:
@@ -47,7 +99,7 @@ const router = Router()
  *                 message:
  *                   type: string
  *       401:
- *         description: Unauthorized (user not authenticated)
+ *         description: Unauthorized
  *         content:
  *           application/json:
  *             schema:
@@ -57,6 +109,12 @@ const router = Router()
  *                   type: string
  */
 
+router.patch(
+	"/users/me",
+	authenticate,
+	celebrate(updateUserDataSchema),
+	updateUserData
+)
 
 router.patch(
 	"/users/me/avatar",

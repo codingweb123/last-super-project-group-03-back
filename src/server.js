@@ -1,4 +1,4 @@
-import express from "express"
+import express, { Router } from "express"
 import cors from "cors"
 import helmet from "helmet"
 import { connectMongoDB } from "./db/connectMongoDB.js"
@@ -12,11 +12,13 @@ import "dotenv/config"
 import authRoutes from "./routes/authRoutes.js"
 import goodsRoutes from "./routes/goodsRoutes.js"
 import userRoutes from "./routes/userRoutes.js"
+import ordersRoutes from "./routes/ordersRoutes.js"
 import swaggerJsdoc from "swagger-jsdoc"
 import swaggerUi from "swagger-ui-express"
 
 const app = express()
 const PORT = process.env.PORT ?? 3030
+const router = Router()
 const specs = swaggerJsdoc({
 	definition: {
 		openapi: "3.0.0",
@@ -42,9 +44,11 @@ app.use(logger)
 app.use(cookieParser())
 app.use(myCookieParser)
 
-app.use(authRoutes)
-app.use(goodsRoutes)
-app.use(userRoutes)
+app.use("/api", router)
+router.use(authRoutes)
+router.use(ordersRoutes)
+router.use(goodsRoutes)
+router.use(userRoutes)
 
 app.use(notFoundHandler)
 app.use(errors())

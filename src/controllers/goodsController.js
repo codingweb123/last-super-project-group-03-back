@@ -1,14 +1,15 @@
 import createHttpError from "http-errors"
 import { Good } from "../models/good.js"
-import { Category } from "../models/category.js" // eslint-disable-line
+import { Category } from "../models/category.js"
+import { Feedback } from "../models/feedback.js"
 
 export const getAllGoods = async (req, res) => {
 	const {
 		page = 1,
-		perPage = 10,
+		perPage = 8,
 		category,
 		search,
-		sex,
+		gender,
 		price,
 		color,
 		sizes,
@@ -17,12 +18,12 @@ export const getAllGoods = async (req, res) => {
 
 	const goodQuery = Good.find()
 
-	if (sex) {
-		goodQuery.where("sex").equals(sex)
+	if (gender) {
+		goodQuery.where("gender").equals(gender)
 	}
 
 	if (color) {
-		goodQuery.in("colors", [color])
+		goodQuery.in("colors", color)
 	}
 
 	if (sizes) {
@@ -32,7 +33,7 @@ export const getAllGoods = async (req, res) => {
 	if (price) {
 		const priceFrom = price.split(",")[0]
 		const priceTo = price.split(",")[1]
-		goodQuery.where("price").gte(priceFrom).lte(priceTo)
+		goodQuery.where("price.value").gte(priceFrom).lte(priceTo)
 	}
 
 	if (search) {
@@ -70,4 +71,68 @@ export const getGoodById = async (req, res) => {
 	}
 
 	res.status(200).json(good)
+}
+
+export const getCategories = async (req, res) => {
+	const { page = 1, perPage = 6 } = req.query
+	const skip = (page - 1) * perPage
+
+	const categoryQuery = Category.find()
+
+	const [totalCategories, categories] = await Promise.all([
+		categoryQuery.clone().countDocuments(),
+		categoryQuery.skip(skip).limit(perPage),
+	])
+
+	const totalPages = Math.ceil(totalCategories / perPage)
+	res.status(200).json({
+		page,
+		perPage,
+		totalCategories,
+		totalPages,
+		categories,
+	})
+}
+
+export const getFeedbacks = async (req, res) => {
+	const { page = 1, perPage = 6, goodId } = req.query
+	const skip = (page - 1) * perPage
+
+	const feedbackQuery = Feedback.find()
+
+	if (goodId) {
+		feedbackQuery.where("goodId").equals(goodId)
+	}
+
+	feedbackQuery.populate("goodId", "name")
+
+	const [totalFeedbacks, feedbacks] = await Promise.all([
+		feedbackQuery.clone().countDocuments(),
+		feedbackQuery.skip(skip).limit(perPage),
+	])
+
+	const totalPages = Math.ceil(totalFeedbacks / perPage)
+	res.status(200).json({
+		page,
+		perPage,
+		totalFeedbacks,
+		totalPages,
+		feedbacks,
+	})
+}
+
+export const createFeedback = async (req, res) => {
+	const { author, description, rate, goodId } = req.body
+
+	const date = new Date().toISOString().split("T")[0]
+
+	const feedback = await Feedback.create({
+		author,
+		date,
+		description,
+		rate,
+		goodId,
+	})
+
+	res.status(200).json(feedback)
 }

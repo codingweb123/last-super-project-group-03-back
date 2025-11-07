@@ -1,21 +1,25 @@
 import { Schema, model } from "mongoose"
 
-const reviewSchema = new Schema(
+const feedbackSchema = new Schema(
 	{
-		name: {
+		author: {
 			type: String,
 			required: true,
 			trim: true,
 		},
-		text: {
+		date: {
 			type: String,
 			required: true,
 		},
-		rating: {
+		description: {
+			type: String,
+			required: true,
+		},
+		rate: {
 			type: Number,
 			required: true,
 		},
-		good: {
+		goodId: {
 			type: Schema.Types.ObjectId,
 			ref: "Good",
 			required: true,
@@ -27,4 +31,4 @@ const reviewSchema = new Schema(
 	}
 )
 
-export const Review = model("Review", reviewSchema)
+export const Feedback = model("Feedback", feedbackSchema)

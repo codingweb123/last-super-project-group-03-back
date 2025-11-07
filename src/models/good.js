@@ -6,26 +6,34 @@ const goodSchema = new Schema(
 			type: String,
 			required: true,
 		},
+		image: {
+			type: String,
+			required: false,
+			default:
+				"https://res.cloudinary.com/dsbovd5fz/image/upload/v1762346739/Cover_eiuykj.png",
+		},
 		category: {
 			type: Schema.Types.ObjectId,
 			required: true,
 			ref: "Category",
 		},
-		small_text: {
+		prevDescription: {
 			type: String,
 			required: true,
 		},
 		colors: {
 			type: [String],
+			enum: ["white", "black", "grey", "blue", "green", "red", "pastel"],
 			required: true,
 		},
 		sizes: {
 			type: [String],
+			enum: ["XXS", "XS", "S", "M", "L", "XL", "XXL"],
 			required: true,
 		},
-		sex: {
+		gender: {
 			type: String,
-			enum: ["male", "female", "unisex"],
+			enum: ["men", "women", "unisex"],
 			required: true,
 		},
 		description: {
@@ -33,21 +41,28 @@ const goodSchema = new Schema(
 			required: true,
 		},
 		price: {
-			type: Number,
-			required: true,
+			value: {
+				type: Number,
+				required: true,
+				min: 0,
+			},
+			currency: {
+				type: String,
+				enum: ["грн"],
+				default: "грн",
+			},
 		},
-		reviews: [
+		feedbacks: [
 			{
 				type: Schema.Types.ObjectId,
-				ref: "Review",
+				ref: "Feedback",
 			},
 		],
-		cover: {
-			type: String,
-			required: false,
-			default:
-				"https://res.cloudinary.com/dsbovd5fz/image/upload/v1762346739/Cover_eiuykj.png",
-		},
+		characteristics: [
+			{
+				type: String,
+			},
+		],
 	},
 	{
 		timestamps: true,
@@ -57,14 +72,15 @@ const goodSchema = new Schema(
 
 goodSchema.pre(["find", "findOne"], function (next) {
 	this.populate("category", "name")
+	this.populate("feedbacks", "rate author description date")
 	next()
 })
 
 goodSchema.index(
-	{ name: "text", small_text: "text", description: "text" },
+	{ name: "text", prevDescription: "text", description: "text" },
 	{
 		name: "GoodTextIndex",
-		weights: { name: 10, small_text: 8, description: 6 },
+		weights: { name: 10, prevDescription: 8, description: 6 },
 		default_language: "english",
 	}
 )

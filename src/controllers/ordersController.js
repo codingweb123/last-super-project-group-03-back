@@ -1,0 +1,53 @@
+import { Order } from "../models/order.js"
+import { Good } from "../models/good.js"
+import createHttpError from "http-errors"
+
+export const getUserOrders = async (req, res) => {
+	const orders = await Order.find({
+		$or: [{ userId: req.user._id }, { "userData.phone": req.user.phone }],
+	})
+
+	res.status(200).json(orders)
+}
+
+const getRandomNumber = (min, max) => {
+	return Math.random() * (max - min) + min
+}
+
+export const createUserOrder = async (req, res) => {
+	const { products, userId, comment, userData } = req.body
+
+	const date = new Date().toISOString().split("T")[0]
+	const orderNum = getRandomNumber(1111111, 9999999)
+	let sum = 0
+
+	products.forEach(async product => {
+		const good = await Good.findById(product.id)
+		sum += product.amount * good.price.value
+	})
+
+	const order = await Order.create({
+		products,
+		sum,
+		date,
+		orderNum,
+		comment,
+		userData,
+		...(userId && { userId }),
+	})
+
+	res.status(200).json(order)
+}
+
+export const patchOrder = async (req, res) => {
+	const { orderId } = req.params
+	const { status } = req.body
+
+	if (req.user.role !== "admin") {
+		throw createHttpError(403, "Access restricted")
+	}
+
+	const order = await Order.findByIdAndUpdate(orderId, { status })
+
+	res.status(200).json(order)
+}

@@ -1,7 +1,16 @@
 import { Router } from "express"
-import { getAllGoods, getGoodById } from "../controllers/goodsController.js"
 import {
+	getAllGoods,
+	getGoodById,
+	getCategories,
+	getFeedbacks,
+	createFeedback,
+} from "../controllers/goodsController.js"
+import {
+	createFeedbackSchema,
 	getAllGoodsSchema,
+	getCategoriesSchema,
+	getFeedbacksSchema,
 	goodIdSchema,
 } from "../validations/goodsValidation.js"
 import { celebrate } from "celebrate"
@@ -10,62 +19,68 @@ const router = Router()
 
 /**
  * @swagger
+ * tags:
+ *   - name: Goods Routes
+ *     description: Endpoints for managing goods
+ *   - name: Categories Routes
+ *     description: Endpoints for product categories
+ *   - name: Feedback Routes
+ *     description: Endpoints for product feedbacks
+ *
  * /goods:
  *   get:
  *     tags:
- *        - Goods Routes
- *     summary: Get a list of goods
- *     description: Returns a list of goods with filtering and pagination
+ *       - Goods Routes
+ *     summary: Get all goods
+ *     description: Returns a paginated list of goods, with optional filtering by category, search, gender, price, color, and sizes
  *     parameters:
  *       - in: query
  *         name: page
  *         schema:
  *           type: integer
- *           minimum: 1
  *           default: 1
  *         description: Page number
  *       - in: query
  *         name: perPage
  *         schema:
  *           type: integer
- *           minimum: 5
- *           maximum: 20
  *           default: 8
- *         description: Number of goods per page
+ *         description: Number of items per page
  *       - in: query
  *         name: category
  *         schema:
  *           type: string
- *         description: Filter by category (ObjectId or name)
+ *           format: objectId
+ *         description: Filter by category ID
  *       - in: query
  *         name: search
  *         schema:
  *           type: string
- *         description: Search query by name or description of the good
+ *         description: Search term
  *       - in: query
- *         name: sex
+ *         name: gender
  *         schema:
  *           type: string
- *           enum: [male, female, unisex]
- *         description: Filter by sex
+ *           enum: [men, women, unisex]
+ *         description: Filter by gender
  *       - in: query
  *         name: price
  *         schema:
  *           type: string
- *         description: 'Price range in format: min,max'
+ *         description: Price range filter in format min,max
  *       - in: query
  *         name: color
  *         schema:
  *           type: string
- *         description: Color of the good
+ *         description: Filter by color
  *       - in: query
  *         name: sizes
  *         schema:
  *           type: string
- *         description: 'Sizes of the good separated by commas, e.g., S,M,L'
+ *         description: Filter by sizes (comma-separated)
  *     responses:
  *       200:
- *         description: List of goods with pagination
+ *         description: List of goods
  *         content:
  *           application/json:
  *             schema:
@@ -82,81 +97,28 @@ const router = Router()
  *                 goods:
  *                   type: array
  *                   items:
- *                     type: object
- *                     properties:
- *                       _id:
- *                         type: string
- *                       name:
- *                         type: string
- *                       category:
- *                         type: string
- *                       colors:
- *                         type: array
- *                         items:
- *                           type: string
- *                       sizes:
- *                         type: array
- *                         items:
- *                           type: string
- *                       sex:
- *                         type: string
- *                         enum: [male, female, unisex]
- *                       description:
- *                         type: string
- *                       price:
- *                         type: number
- *                       cover:
- *                         type: string
- */
-
-router.get("/goods", celebrate(getAllGoodsSchema), getAllGoods)
-
-/**
- * @swagger
+ *                     $ref: '#/components/schemas/Good'
+ *
  * /goods/{goodId}:
  *   get:
  *     tags:
- *         - Goods Routes
+ *       - Goods Routes
  *     summary: Get a single good by ID
- *     description: Returns a single good by its identifier
  *     parameters:
  *       - in: path
  *         name: goodId
  *         required: true
  *         schema:
  *           type: string
- *         description: Identifier of the good (ObjectId)
+ *           format: objectId
+ *         description: The ID of the good
  *     responses:
  *       200:
- *         description: Good data
+ *         description: Good object
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 _id:
- *                   type: string
- *                 name:
- *                   type: string
- *                 category:
- *                   type: string
- *                 colors:
- *                   type: array
- *                   items:
- *                     type: string
- *                 sizes:
- *                   type: array
- *                   items:
- *                     type: string
- *                 sex:
- *                   type: string
- *                   enum: [male, female, unisex]
- *                 description:
- *                   type: string
- *                 price:
- *                   type: number
- *                 cover:
- *                   type: string
+ *               $ref: '#/components/schemas/Good'
  *       404:
  *         description: Good not found
  *         content:
@@ -166,8 +128,135 @@ router.get("/goods", celebrate(getAllGoodsSchema), getAllGoods)
  *               properties:
  *                 message:
  *                   type: string
+ *
+ * /categories:
+ *   get:
+ *     tags:
+ *       - Categories Routes
+ *     summary: Get all categories
+ *     description: Returns paginated list of categories
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: perPage
+ *         schema:
+ *           type: integer
+ *           default: 6
+ *     responses:
+ *       200:
+ *         description: List of categories
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 page:
+ *                   type: integer
+ *                 perPage:
+ *                   type: integer
+ *                 totalCategories:
+ *                   type: integer
+ *                 totalPages:
+ *                   type: integer
+ *                 categories:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Category'
+ *
+ * /feedbacks:
+ *   get:
+ *     tags:
+ *       - Feedback Routes
+ *     summary: Get all feedbacks
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: perPage
+ *         schema:
+ *           type: integer
+ *           default: 6
+ *       - in: query
+ *         name: goodId
+ *         schema:
+ *           type: string
+ *           format: objectId
+ *         description: Filter feedbacks by good ID
+ *     responses:
+ *       200:
+ *         description: List of feedbacks
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 page:
+ *                   type: integer
+ *                 perPage:
+ *                   type: integer
+ *                 totalFeedbacks:
+ *                   type: integer
+ *                 totalPages:
+ *                   type: integer
+ *                 feedbacks:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Feedback'
+ *
+ *   post:
+ *     tags:
+ *       - Feedback Routes
+ *     summary: Create a new feedback
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               author:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               rate:
+ *                 type: number
+ *               goodId:
+ *                 type: string
+ *                 format: objectId
+ *             required:
+ *               - author
+ *               - description
+ *               - rate
+ *               - goodId
+ *     responses:
+ *       200:
+ *         description: Feedback successfully created
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Feedback'
+ *       400:
+ *         description: Invalid data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
  */
 
+router.get("/goods", celebrate(getAllGoodsSchema), getAllGoods)
 router.get("/goods/:goodId", celebrate(goodIdSchema), getGoodById)
+router.get("/categories", celebrate(getCategoriesSchema), getCategories)
+router.get("/feedbacks", celebrate(getFeedbacksSchema), getFeedbacks)
+router.post("/feedbacks", celebrate(createFeedbackSchema), createFeedback)
 
 export default router

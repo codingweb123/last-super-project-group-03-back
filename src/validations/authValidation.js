@@ -1,18 +1,5 @@
 import { Joi, Segments } from "celebrate"
 
-export const resetPasswordSchema = {
-	[Segments.BODY]: Joi.object({
-		password: Joi.string().min(8).max(64).required(),
-		token: Joi.string().required(),
-	}),
-}
-
-export const requestResetEmailSchema = {
-	[Segments.BODY]: Joi.object({
-		email: Joi.string().email().required(),
-	}),
-}
-
 export const registerUserSchema = {
 	[Segments.BODY]: Joi.object({
 		name: Joi.string().max(32).required().messages({
@@ -40,5 +27,10 @@ export const loginUserSchema = {
 	[Segments.BODY]: Joi.object({
 		phone: Joi.string().required(),
 		password: Joi.string().required(),
+	}),
+}
+export const subscribeEmailSchema = {
+	[Segments.BODY]: Joi.object({
+		email: Joi.string().email().required(),
 	}),
 }
