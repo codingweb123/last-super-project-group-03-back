@@ -36,7 +36,7 @@ export const createUserOrder = async (req, res) => {
 		...(userId && { userId }),
 	})
 
-	res.status(200).json(order)
+	res.status(201).json(order)
 }
 
 export const patchOrder = async (req, res) => {

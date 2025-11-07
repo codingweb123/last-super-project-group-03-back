@@ -77,7 +77,7 @@ const router = Router()
  *               - products
  *               - userData
  *     responses:
- *       200:
+ *       201:
  *         description: Order successfully created
  *         content:
  *           application/json:
