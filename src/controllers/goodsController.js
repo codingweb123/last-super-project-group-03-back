@@ -134,5 +134,5 @@ export const createFeedback = async (req, res) => {
 		goodId,
 	})
 
-	res.status(200).json(feedback)
+	res.status(201).json(feedback)
 }

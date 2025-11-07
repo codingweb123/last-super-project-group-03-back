@@ -236,7 +236,7 @@ const router = Router()
  *               - rate
  *               - goodId
  *     responses:
- *       200:
+ *       201:
  *         description: Feedback successfully created
  *         content:
  *           application/json:
