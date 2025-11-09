@@ -38,6 +38,15 @@ app.use(
 		limit: "100kb",
 	})
 )
+app.use((req, res, next) => {
+	console.log(
+		"Request from: ",
+		(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "")
+			.split(",")[0]
+			.trim()
+	)
+	next()
+})
 app.use(cors())
 app.use(helmet())
 app.use(logger)
