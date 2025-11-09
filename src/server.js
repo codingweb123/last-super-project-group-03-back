@@ -38,6 +38,12 @@ app.use(
 		limit: "100kb",
 	})
 )
+app.use(
+	cors({
+		origin: "*",
+		credentials: true,
+	})
+)
 app.use((req, res, next) => {
 	console.log(
 		"Request from: ",
@@ -47,7 +53,6 @@ app.use((req, res, next) => {
 	)
 	next()
 })
-app.use(cors())
 app.use(helmet())
 app.use(logger)
 app.use(cookieParser())
