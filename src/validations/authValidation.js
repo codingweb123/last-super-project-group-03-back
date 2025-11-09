@@ -2,7 +2,7 @@ import { Joi, Segments } from "celebrate"
 
 export const registerUserSchema = {
 	[Segments.BODY]: Joi.object({
-		name: Joi.string().max(32).required().messages({
+		firstName: Joi.string().max(32).required().messages({
 			"string.base": "Name must be a string",
 			"any.max": "Name must be at last {#limit} characters",
 			"any.required": "Name is required",

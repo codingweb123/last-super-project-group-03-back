@@ -184,7 +184,7 @@ const router = Router()
 
 /**
  * @swagger
- * /auth/register:
+ * /api/auth/register:
  *   post:
  *     tags:
  *       - Auth Routes
@@ -197,14 +197,14 @@ const router = Router()
  *           schema:
  *             type: object
  *             properties:
- *               name:
+ *               firstName:
  *                 type: string
  *               phone:
  *                 type: string
  *               password:
  *                 type: string
  *             required:
- *               - name
+ *               - firstName
  *               - phone
  *               - password
  *     responses:
@@ -224,7 +224,7 @@ const router = Router()
  *                 message:
  *                   type: string
  *
- * /auth/login:
+ * /api/auth/login:
  *   post:
  *     tags:
  *       - Auth Routes
@@ -261,7 +261,7 @@ const router = Router()
  *                 message:
  *                   type: string
  *
- * /auth/logout:
+ * /api/auth/logout:
  *   post:
  *     tags:
  *       - Auth Routes
@@ -271,7 +271,7 @@ const router = Router()
  *       204:
  *         description: Successfully logged out
  *
- * /auth/refresh:
+ * /api/auth/refresh:
  *   get:
  *     tags:
  *       - Auth Routes
@@ -297,7 +297,7 @@ const router = Router()
  *                 message:
  *                   type: string
  *
- * /auth/me:
+ * /api/auth/me:
  *   get:
  *     tags:
  *       - Auth Routes
@@ -322,7 +322,7 @@ const router = Router()
  *                 message:
  *                   type: string
  *
- * /subscriptions:
+ * /api/subscriptions:
  *   post:
  *     tags:
  *       - Subscription Routes

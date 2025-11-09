@@ -27,7 +27,7 @@ const router = Router()
  *   - name: Feedback Routes
  *     description: Endpoints for product feedbacks
  *
- * /goods:
+ * /api/goods:
  *   get:
  *     tags:
  *       - Goods Routes
@@ -99,7 +99,7 @@ const router = Router()
  *                   items:
  *                     $ref: '#/components/schemas/Good'
  *
- * /goods/{goodId}:
+ * /api/goods/{goodId}:
  *   get:
  *     tags:
  *       - Goods Routes
@@ -129,7 +129,7 @@ const router = Router()
  *                 message:
  *                   type: string
  *
- * /categories:
+ * /api/categories:
  *   get:
  *     tags:
  *       - Categories Routes
@@ -167,7 +167,7 @@ const router = Router()
  *                   items:
  *                     $ref: '#/components/schemas/Category'
  *
- * /feedbacks:
+ * /api/feedbacks:
  *   get:
  *     tags:
  *       - Feedback Routes

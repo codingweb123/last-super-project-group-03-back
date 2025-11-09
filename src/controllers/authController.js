@@ -41,7 +41,7 @@ export const subscribeEmail = async (req, res) => {
 }
 
 export const registerUser = async (req, res) => {
-	const { name, phone, password } = req.body
+	const { firstName, phone, password } = req.body
 	const isUserAlreadyExists = await User.findOne({ phone })
 
 	if (isUserAlreadyExists) {
@@ -50,7 +50,7 @@ export const registerUser = async (req, res) => {
 
 	const hashedPassword = await bcrypt.hash(password, 10)
 	const newUser = await User.create({
-		name,
+		firstName,
 		phone,
 		password: hashedPassword,
 	})

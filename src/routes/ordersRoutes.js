@@ -19,7 +19,7 @@ const router = Router()
  *   - name: Order Routes
  *     description: Endpoints for managing user orders
  *
- * /orders:
+ * /api/orders:
  *   get:
  *     tags:
  *       - Order Routes
@@ -95,7 +95,7 @@ const router = Router()
  *       401:
  *         description: Unauthorized
  *
- * /orders/{orderId}:
+ * /api/orders/{orderId}:
  *   patch:
  *     tags:
  *       - Order Routes

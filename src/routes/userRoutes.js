@@ -51,7 +51,7 @@ const router = Router()
 
 /**
  * @swagger
- * /users/me:
+ * /api/users/me:
  *   patch:
  *     tags:
  *       - User Routes
