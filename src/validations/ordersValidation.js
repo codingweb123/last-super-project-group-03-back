@@ -23,7 +23,7 @@ export const createUserOrderSchema = {
 			firstName: Joi.string().min(2).max(32).required(),
 			lastName: Joi.string().min(2).max(32).required(),
 			phone: Joi.string()
-				.regex(/^[0-9]{10,13}$/)
+				.regex(/^\+380\d{9,10}$/)
 				.required(),
 			city: Joi.string().required(),
 			postalOffice: Joi.number().min(1).required(),

@@ -8,10 +8,10 @@ export const registerUserSchema = {
 			"any.required": "Name is required",
 		}),
 		phone: Joi.string()
-			.regex(/^[0-9]{10,13}$/)
+			.regex(/^\+380\d{9,10}$/)
 			.required()
 			.messages({
-				"string.pattern.base": "Phone number must be between 10 and 13 digits.",
+				"string.pattern.base": "Phone number must be between 9 and 10 digits.",
 				"any.required": "Email is required",
 			}),
 		password: Joi.string().min(8).max(64).required().messages({

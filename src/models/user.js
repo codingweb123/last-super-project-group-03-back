@@ -11,6 +11,7 @@ const userSchema = new Schema(
 			type: String,
 			required: false,
 			trim: true,
+			default: "",
 		},
 		phone: {
 			type: String,
@@ -22,11 +23,13 @@ const userSchema = new Schema(
 			type: String,
 			required: false,
 			trim: true,
+			default: "",
 		},
 		postalOffice: {
 			type: Number,
 			required: false,
 			trim: true,
+			default: 1,
 		},
 		password: {
 			type: String,
