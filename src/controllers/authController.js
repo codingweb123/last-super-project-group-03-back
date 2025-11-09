@@ -3,11 +3,7 @@ import { User } from "../models/user.js"
 import bcrypt from "bcrypt"
 import { createSession, setSessionCookies } from "../services/auth.js"
 import { Session } from "../models/session.js"
-import { sendEmail } from "../utils/sendMail.js"
 import { Subscription } from "../models/subscription.js"
-import path from "path"
-import fs from "fs/promises"
-import handlebars from "handlebars"
 
 export const subscribeEmail = async (req, res) => {
 	const { email } = req.body
@@ -17,25 +13,27 @@ export const subscribeEmail = async (req, res) => {
 		throw createHttpError(400, "Email in use")
 	}
 
-	const templatePath = path.resolve("src/templates/subscribe.html")
-	const templateSource = await fs.readFile(templatePath, "utf-8")
-	const template = handlebars.compile(templateSource)
+	// const templatePath = path.resolve("src/templates/subscribe.html")
+	// const templateSource = await fs.readFile(templatePath, "utf-8")
+	// const template = handlebars.compile(templateSource)
 
-	const html = template({ name: email })
+	// const html = template({ name: email })
 
-	try {
-		await sendEmail({
-			from: process.env.SMTP_FROM,
-			to: email,
-			subject: "Email subscription",
-			html,
-		})
-	} catch {
-		throw createHttpError(
-			500,
-			"Failed to send the email, please try again later"
-		)
-	}
+	// try {
+	// 	await sendEmail({
+	// 		from: process.env.SMTP_FROM,
+	// 		to: email,
+	// 		subject: "Email subscription",
+	// 		html,
+	// 	})
+	// } catch {
+	// 	throw createHttpError(
+	// 		500,
+	// 		"Failed to send the email, please try again later"
+	// 	)
+	// }
+
+	await Subscription.create({ email })
 
 	res.status(200).json({ message: "Successfully subscribed" })
 }
