@@ -107,6 +107,9 @@ const router = Router()
  *           items:
  *             type: string
  *             format: objectId
+ *         stars:
+ *            type: number
+ *            minimum: 0
  *         characteristics:
  *           type: array
  *           items:
