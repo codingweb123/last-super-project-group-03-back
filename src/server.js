@@ -51,13 +51,13 @@ app.use(
 	})
 )
 app.use((req, res, next) => {
-	console.log(
-		"Request from: ",
-		(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "")
-			.split(",")[0]
-			.trim()
-	)
-	next()
+	const IP = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "")
+		.split(",")[0]
+		.trim()
+	console.log("Request from: ", IP)
+	if (!["141.138.101.254"].includes(IP)) {
+		next()
+	}
 })
 app.use(helmet())
 app.use(logger)
