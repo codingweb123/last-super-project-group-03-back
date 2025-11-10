@@ -23,7 +23,7 @@ export const createUserOrder = async (req, res) => {
 
 	products.forEach(async product => {
 		const good = await Good.findById(product.id)
-		sum += product.amount * good.price.value
+		if (good) sum += product.amount * good.price.value
 	})
 
 	const order = await Order.create({
