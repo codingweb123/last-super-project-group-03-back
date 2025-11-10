@@ -27,7 +27,7 @@ export const getAllGoodsSchema = {
 export const getCategoriesSchema = {
 	[Segments.QUERY]: Joi.object({
 		page: Joi.number().integer().min(1).default(1),
-		perPage: Joi.number().integer().min(6).max(20).default(6),
+		perPage: Joi.number().integer().min(4).max(20).default(4),
 	}),
 }
 
