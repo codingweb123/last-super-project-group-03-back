@@ -1,7 +1,7 @@
 import { Joi, Segments } from "celebrate"
 
 export const updateUserDataSchema = {
-	[Segments.QUERY]: Joi.object({
+	[Segments.BODY]: Joi.object({
 		firstName: Joi.string().min(2).max(32).required(),
 		lastName: Joi.string().min(2).max(32).required(),
 		phone: Joi.string()

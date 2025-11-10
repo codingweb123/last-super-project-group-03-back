@@ -30,7 +30,7 @@ const specs = swaggerJsdoc({
 	},
 	apis: ["./src/routes/*.js"],
 })
-
+const blackList = ["http://something.com"]
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(specs))
 app.use(
 	express.json({
@@ -40,7 +40,13 @@ app.use(
 )
 app.use(
 	cors({
-		origin: "*",
+		origin: function (origin, callback) {
+			if (blackList.indexOf(origin) !== -1) {
+				callback(null, true)
+			} else {
+				callback(new Error("Not allowed by CORS"))
+			}
+		},
 		credentials: true,
 	})
 )

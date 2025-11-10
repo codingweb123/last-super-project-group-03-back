@@ -58,7 +58,7 @@ const userSchema = new Schema(
 	}
 )
 
-userSchema.methods.toJson = () => {
+userSchema.methods.toJSON = () => {
 	const object = this.toObject()
 	delete object.password
 	return object
