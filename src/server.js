@@ -55,7 +55,7 @@ app.use((req, res, next) => {
 		.split(",")[0]
 		.trim()
 	console.log("Request from: ", IP)
-	if (!["141.138.101.254"].includes(IP)) {
+	if (![].includes(IP)) {
 		next()
 	}
 })
