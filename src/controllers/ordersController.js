@@ -19,20 +19,22 @@ export const createUserOrder = async (req, res) => {
 
 	const date = new Date().toISOString().split("T")[0]
 	const orderNum = getRandomNumber(1111111, 9999999)
-	const sum = await products.reduce(async (acc, product) => {
-    const good = await Good.findById(product.id);
-    if (good) acc += product.amount * good.price.value;
-    return acc;
-  }, 0);
+	const ids = products.map(product => product.id)
+	const goods = await Good.find().in("_id", ids)
+	goods.forEach(good => (ids[good._id] = good))
+	const sum = products.reduce((acc, product) => {
+		if (ids[product.id]) acc += product.amount * ids[product.id].price.value
+		return acc
+	}, 0)
 
 	const order = await Order.create({
-    products,
-    sum: Math.ceil(sum),
-    date,
-    orderNum,
-    comment,
-    userData,
-  });
+		products,
+		sum: Math.ceil(sum),
+		date,
+		orderNum,
+		comment,
+		userData,
+	})
 
 	res.status(201).json(order)
 }
@@ -42,9 +44,11 @@ export const createUserOrderByUser = async (req, res) => {
 
 	const date = new Date().toISOString().split("T")[0]
 	const orderNum = getRandomNumber(1111111, 9999999)
-	const sum = await products.reduce(async (acc, product) => {
-		const good = await Good.findById(product.id)
-		if (good) acc += product.amount * good.price.value
+	const ids = products.map(product => product.id)
+	const goods = await Good.find().in("_id", ids)
+	goods.forEach(good => (ids[good._id] = good))
+	const sum = products.reduce((acc, product) => {
+		if (ids[product.id]) acc += product.amount * ids[product.id].price.value
 		return acc
 	}, 0)
 
