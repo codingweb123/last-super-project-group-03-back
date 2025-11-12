@@ -19,21 +19,20 @@ export const createUserOrder = async (req, res) => {
 
 	const date = new Date().toISOString().split("T")[0]
 	const orderNum = getRandomNumber(1111111, 9999999)
-	let sum = 0
-
-	products.forEach(async product => {
-		const good = await Good.findById(product.id)
-		if (good) sum += product.amount * good.price.value
-	})
+	const sum = await products.reduce(async (acc, product) => {
+    const good = await Good.findById(product.id);
+    if (good) acc += product.amount * good.price.value;
+    return acc;
+  }, 0);
 
 	const order = await Order.create({
-		products,
-		sum,
-		date,
-		orderNum,
-		comment,
-		userData,
-	})
+    products,
+    sum: Math.ceil(sum),
+    date,
+    orderNum,
+    comment,
+    userData,
+  });
 
 	res.status(201).json(order)
 }
