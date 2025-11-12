@@ -2,6 +2,7 @@ import { Router } from "express"
 import { authenticate } from "../middleware/authenticate.js"
 import {
 	createUserOrder,
+	createUserOrderByUser,
 	getUserOrders,
 	patchOrder,
 } from "../controllers/ordersController.js"
@@ -50,7 +51,49 @@ const router = Router()
  *     tags:
  *       - Order Routes
  *     summary: Create a new order
- *     description: Creates an order for the authenticated user
+ *     description: Creates an order
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               products:
+ *                 type: array
+ *                 items:
+ *                   $ref: '#/components/schemas/OrderProduct'
+ *               comment:
+ *                 type: string
+ *                 default: ""
+ *               userData:
+ *                 $ref: '#/components/schemas/OrderUserData'
+ *             required:
+ *               - products
+ *               - userData
+ *     responses:
+ *       201:
+ *         description: Order successfully created
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Order'
+ *       400:
+ *         description: Invalid data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *
+ * /api/orders/user:
+ *   post:
+ *     tags:
+ *       - Order Routes
+ *     summary: Create a new order for authenticated user
+ *     description: Creates a new order for authenticated user
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -64,10 +107,6 @@ const router = Router()
  *                 type: array
  *                 items:
  *                   $ref: '#/components/schemas/OrderProduct'
- *               userId:
- *                 type: string
- *                 format: objectId
- *                 nullable: true
  *               comment:
  *                 type: string
  *                 default: ""
@@ -160,11 +199,12 @@ const router = Router()
  */
 
 router.get("/orders", authenticate, getUserOrders)
+router.post("/orders", celebrate(createUserOrderSchema), createUserOrder)
 router.post(
-	"/orders",
+	"/orders/user",
 	authenticate,
 	celebrate(createUserOrderSchema),
-	createUserOrder
+	createUserOrderByUser
 )
 router.patch(
 	"/orders/:orderId",

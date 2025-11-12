@@ -17,7 +17,6 @@ export const createUserOrderSchema = {
 				})
 			)
 			.min(1),
-		userId: Joi.string().custom(objectIdValidator),
 		comment: Joi.string().allow("").default(""),
 		userData: Joi.object({
 			firstName: Joi.string().min(2).max(32).required(),

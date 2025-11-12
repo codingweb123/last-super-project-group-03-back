@@ -15,7 +15,7 @@ const getRandomNumber = (min, max) => {
 }
 
 export const createUserOrder = async (req, res) => {
-	const { products, userId, comment, userData } = req.body
+	const { products, comment, userData } = req.body
 
 	const date = new Date().toISOString().split("T")[0]
 	const orderNum = getRandomNumber(1111111, 9999999)
@@ -33,7 +33,31 @@ export const createUserOrder = async (req, res) => {
 		orderNum,
 		comment,
 		userData,
-		...(userId && { userId }),
+	})
+
+	res.status(201).json(order)
+}
+
+export const createUserOrderByUser = async (req, res) => {
+	const { products, comment, userData } = req.body
+
+	const date = new Date().toISOString().split("T")[0]
+	const orderNum = getRandomNumber(1111111, 9999999)
+	let sum = 0
+
+	products.forEach(async product => {
+		const good = await Good.findById(product.id)
+		if (good) sum += product.amount * good.price.value
+	})
+
+	const order = await Order.create({
+		products,
+		sum,
+		date,
+		userId: req.user._id,
+		orderNum,
+		comment,
+		userData,
 	})
 
 	res.status(201).json(order)

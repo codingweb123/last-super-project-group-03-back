@@ -23,7 +23,7 @@ export const registerUser = async (req, res) => {
 	const isUserAlreadyExists = await User.findOne({ phone })
 
 	if (isUserAlreadyExists) {
-		throw createHttpError(400, "Email in use")
+		throw createHttpError(400, "Phone in use")
 	}
 
 	const hashedPassword = await bcrypt.hash(password, 10)
