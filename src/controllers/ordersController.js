@@ -11,7 +11,7 @@ export const getUserOrders = async (req, res) => {
 }
 
 const getRandomNumber = (min, max) => {
-	return Math.random() * (max - min) + min
+	return Math.ceil(Math.random() * (max - min) + min)
 }
 
 export const createUserOrder = async (req, res) => {
@@ -43,16 +43,15 @@ export const createUserOrderByUser = async (req, res) => {
 
 	const date = new Date().toISOString().split("T")[0]
 	const orderNum = getRandomNumber(1111111, 9999999)
-	let sum = 0
-
-	products.forEach(async product => {
+	const sum = await products.reduce(async (acc, product) => {
 		const good = await Good.findById(product.id)
-		if (good) sum += product.amount * good.price.value
-	})
+		if (good) acc += product.amount * good.price.value
+		return acc
+	}, 0)
 
 	const order = await Order.create({
 		products,
-		sum,
+		sum: Math.ceil(sum),
 		date,
 		userId: req.user._id,
 		orderNum,
