@@ -26,7 +26,7 @@ export async function getAllGoods(req, res) {
 	if (sizes) matches.sizes = { $in: sizes.split(",") }
 
 	if (price) {
-		const [priceFrom, priceTo] = price.split(",")
+		const [priceFrom, priceTo] = price.split(",").map(Number)
 		matches["price.value"] = { $gte: priceFrom, $lte: priceTo }
 	}
 
