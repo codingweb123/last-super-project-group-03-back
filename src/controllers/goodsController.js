@@ -15,58 +15,85 @@ export async function getAllGoods(req, res) {
 		sizes,
 		sort,
 	} = req.query
+
 	const skip = (page - 1) * perPage
 
-	const goodQuery = Good.find()
+	const matches = {}
 
-	if (gender) {
-		goodQuery.where("gender").equals(gender)
-	}
-
-	if (color) {
-		goodQuery.in("colors", color)
-	}
-
-	if (sizes) {
-		goodQuery.in("sizes", sizes.split(","))
-	}
+	if (gender) matches.gender = gender
+	if (category) matches.category = category
+	if (color) matches.colors = color
+	if (sizes) matches.sizes = { $in: sizes.split(",") }
 
 	if (price) {
-		const priceFrom = price.split(",")[0]
-		const priceTo = price.split(",")[1]
-		if (priceFrom > 19999 || priceFrom < 0) {
-			throw createHttpError(
-				400,
-				"price from must be not less than 0 or larger than 19999"
-			)
-		}
-		if (priceTo > 20000 || priceFrom < 1) {
-			throw createHttpError(
-				400,
-				"price to must be not less than 1 or larger than 20000"
-			)
-		}
-		goodQuery.where("price.value").gte(priceFrom).lte(priceTo)
+		const [priceFrom, priceTo] = price.split(",").map(Number)
+		matches["price.value"] = { $gte: priceFrom, $lte: priceTo }
 	}
 
 	if (search) {
-		goodQuery.where({ $text: { $search: search } })
+		matches.$text = { $search: search }
 	}
 
-	if (category) {
-		goodQuery.where("category").equals(category)
-	}
+	const pipeline = [
+		{ $match: matches },
+		{
+			$lookup: {
+				from: "categories",
+				localField: "category",
+				foreignField: "_id",
+				as: "categories",
+			},
+		},
+		{ $unwind: { path: "$categories" } },
+		{
+			$addFields: {
+				category: { _id: "$categories._id", name: "$categories.name" },
+			},
+		},
+		{
+			$lookup: {
+				from: "feedbacks",
+				localField: "feedbacks",
+				foreignField: "_id",
+				as: "feedbacks",
+			},
+		},
+		{
+			$addFields: {
+				stars: {
+					$cond: [
+						{ $gt: [{ $size: "$feedbacks" }, 0] },
+						{ $avg: "$feedbacks.rate" },
+						0,
+					],
+				},
+				feedbacksCount: { $size: "$feedbacks" },
+				feedbacks: {
+					$map: {
+						input: "$feedbacks",
+						as: "fb",
+						in: {
+							_id: "$$fb._id",
+							rate: "$$fb.rate",
+							author: "$$fb.author",
+							description: "$$fb.description",
+							date: "$$fb.date",
+						},
+					},
+				},
+			},
+		},
+		{ $sort: sort ? { stars: -1, feedbacksCount: -1 } : { _id: -1 } },
+		{ $skip: skip, $limit: perPage },
+	]
 
-	if (sort) {
-		goodQuery.sort({ stars: "desc", feedbacks: "desc" })
-	}
-
-	const [totalGoods, goods] = await Promise.all([
-		goodQuery.clone().countDocuments(),
-		goodQuery.skip(skip).limit(perPage),
+	const [goods, totalGoods] = await Promise.all([
+		Good.aggregate(pipeline),
+		Good.countDocuments(matches),
 	])
 
 	const totalPages = Math.ceil(totalGoods / perPage)
+
 	res.status(200).json({
 		page,
 		perPage,
