@@ -26,7 +26,7 @@ export async function getAllGoods(req, res) {
 	if (sizes) matches.sizes = { $in: sizes.split(",") }
 
 	if (price) {
-		const [priceFrom, priceTo] = price.split(",").map(Number)
+		const [priceFrom, priceTo] = price.split(",")
 		matches["price.value"] = { $gte: priceFrom, $lte: priceTo }
 	}
 
@@ -84,7 +84,8 @@ export async function getAllGoods(req, res) {
 			},
 		},
 		{ $sort: sort ? { stars: -1, feedbacksCount: -1 } : { _id: -1 } },
-		{ $skip: skip, $limit: perPage },
+		{ $skip: skip },
+		{ $limit: perPage },
 	]
 
 	const [goods, totalGoods] = await Promise.all([
