@@ -83,9 +83,9 @@ export async function getAllGoods(req, res) {
 				},
 			},
 		},
-		{ $sort: sort ? { stars: -1, feedbacksCount: -1 } : { _id: -1 } },
-		{ $skip: skip },
-		{ $limit: perPage },
+		{ $sort: sort ? { stars: -1, feedbacksCount: -1, _id: 1 } : { _id: -1 } },
+		{ $skip: Number(skip) },
+		{ $limit: Number(perPage) },
 	]
 
 	const [goods, totalGoods] = await Promise.all([
