@@ -73,7 +73,11 @@ export const patchOrder = async (req, res) => {
 		throw createHttpError(403, "Access restricted")
 	}
 
-	const order = await Order.findByIdAndUpdate(orderId, { status })
+	const order = await Order.findByIdAndUpdate(
+		orderId,
+		{ status },
+		{ new: true }
+	)
 
 	res.status(200).json(order)
 }
