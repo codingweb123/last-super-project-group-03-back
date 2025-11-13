@@ -13,14 +13,16 @@ export const goodIdSchema = {
 
 export const getAllGoodsSchema = {
 	[Segments.QUERY]: Joi.object({
-		category: Joi.string(),
+		category: Joi.string().custom(objectIdValidator),
+		sizes: Joi.string().pattern(
+			/^(XXS|XS|S|M|L|XL|XXL)((,(XXS|XS|S|M|L|XL|XXL))+)?$/
+		),
+		sort: Joi.string().valid("desc"),
+		price: Joi.string().pattern(/\d+,\d+/),
+		color: Joi.string().pattern(/white|black|grey|blue|green|red|pastel/),
+		gender: Joi.string().pattern(/women|men|unisex/),
 		page: Joi.number().integer().min(1).default(1),
 		perPage: Joi.number().integer().min(5).max(20).default(8),
-		search: Joi.string().trim().allow(""),
-		gender: Joi.string().valid("men", "women", "unisex"),
-		price: Joi.string(),
-		color: Joi.string(),
-		sizes: Joi.string(),
 	}),
 }
 

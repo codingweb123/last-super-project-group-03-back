@@ -3,7 +3,7 @@ import { Good } from "../models/good.js"
 import { Category } from "../models/category.js"
 import { Feedback } from "../models/feedback.js"
 
-export const getAllGoods = async (req, res) => {
+export async function getAllGoods(req, res) {
 	const {
 		page = 1,
 		perPage = 8,
@@ -13,6 +13,7 @@ export const getAllGoods = async (req, res) => {
 		price,
 		color,
 		sizes,
+		sort,
 	} = req.query
 	const skip = (page - 1) * perPage
 
@@ -33,6 +34,18 @@ export const getAllGoods = async (req, res) => {
 	if (price) {
 		const priceFrom = price.split(",")[0]
 		const priceTo = price.split(",")[1]
+		if (priceFrom > 19999 || priceFrom < 0) {
+			throw createHttpError(
+				400,
+				"price from must be not less than 0 or larger than 19999"
+			)
+		}
+		if (priceTo > 20000 || priceFrom < 1) {
+			throw createHttpError(
+				400,
+				"price to must be not less than 1 or larger than 20000"
+			)
+		}
 		goodQuery.where("price.value").gte(priceFrom).lte(priceTo)
 	}
 
@@ -42,6 +55,10 @@ export const getAllGoods = async (req, res) => {
 
 	if (category) {
 		goodQuery.where("category").equals(category)
+	}
+
+	if (sort) {
+		goodQuery.sort({ stars: "desc", feedbacks: "desc" })
 	}
 
 	const [totalGoods, goods] = await Promise.all([
