@@ -5,11 +5,13 @@ import {
 	getCategories,
 	getFeedbacks,
 	createFeedback,
+	getCategory,
 } from "../controllers/goodsController.js"
 import {
 	createFeedbackSchema,
 	getAllGoodsSchema,
 	getCategoriesSchema,
+	getCategorySchema,
 	getFeedbacksSchema,
 	goodIdSchema,
 } from "../validations/goodsValidation.js"
@@ -167,6 +169,36 @@ const router = Router()
  *                   items:
  *                     $ref: '#/components/schemas/Category'
  *
+ * /api/categories/{categoryId}:
+ *   get:
+ *     tags:
+ *       - Categories Routes
+ *     summary: Get a single category by ID
+ *     parameters:
+ *       - in: path
+ *         name: categoryId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: objectId
+ *         description: The ID of the category
+ *     responses:
+ *       200:
+ *         description: Category object
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Category'
+ *       404:
+ *         description: Category not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *
  * /api/feedbacks:
  *   get:
  *     tags:
@@ -256,6 +288,7 @@ const router = Router()
 router.get("/goods", celebrate(getAllGoodsSchema), getAllGoods)
 router.get("/goods/:goodId", celebrate(goodIdSchema), getGoodById)
 router.get("/categories", celebrate(getCategoriesSchema), getCategories)
+router.get("/categories/:categoryId", celebrate(getCategorySchema), getCategory)
 router.get("/feedbacks", celebrate(getFeedbacksSchema), getFeedbacks)
 router.post("/feedbacks", celebrate(createFeedbackSchema), createFeedback)
 

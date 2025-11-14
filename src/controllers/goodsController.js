@@ -108,9 +108,7 @@ export async function getAllGoods(req, res) {
 export const getGoodById = async (req, res) => {
 	const { goodId } = req.params
 
-	const good = await Good.findOne({
-		_id: goodId,
-	})
+	const good = await Good.findById(goodId)
 
 	if (!good) {
 		throw createHttpError(404, "Good not found")
@@ -138,6 +136,18 @@ export const getCategories = async (req, res) => {
 		totalPages,
 		categories,
 	})
+}
+
+export const getCategory = async (req, res) => {
+	const { categoryId } = req.params
+
+	const category = await Category.findById(categoryId)
+
+	if (!category) {
+		throw createHttpError(404, "Category not found")
+	}
+
+	res.status(200).json(category)
 }
 
 export const getFeedbacks = async (req, res) => {

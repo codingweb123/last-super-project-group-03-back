@@ -33,6 +33,12 @@ export const getCategoriesSchema = {
 	}),
 }
 
+export const getCategorySchema = {
+		[Segments.PARAMS]: Joi.object({
+		categoryId: Joi.string().custom(objectIdValidator).required(),
+	}),
+}
+
 export const getFeedbacksSchema = {
 	[Segments.QUERY]: Joi.object({
 		page: Joi.number().integer().min(1).default(1),
