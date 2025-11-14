@@ -2,6 +2,7 @@ import createHttpError from "http-errors"
 import { Good } from "../models/good.js"
 import { Category } from "../models/category.js"
 import { Feedback } from "../models/feedback.js"
+import mongoose from "mongoose"
 
 export async function getAllGoods(req, res) {
 	const {
@@ -21,7 +22,7 @@ export async function getAllGoods(req, res) {
 	const matches = {}
 
 	if (gender) matches.gender = gender
-	if (category) matches.category = category
+	if (category) matches.category = new mongoose.Types.ObjectId(category)
 	if (color) matches.colors = color
 	if (sizes) matches.sizes = { $in: sizes.split(",") }
 
@@ -44,7 +45,7 @@ export async function getAllGoods(req, res) {
 				as: "categories",
 			},
 		},
-		{ $unwind: { path: "$categories" } },
+		{ $unwind: { path: "$categories", preserveNullAndEmptyArrays: true } },
 		{
 			$addFields: {
 				category: { _id: "$categories._id", name: "$categories.name" },
