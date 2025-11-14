@@ -110,6 +110,16 @@ export const getGoodById = async (req, res) => {
 
 	const good = await Good.findById(goodId)
 
+	await good.populate({
+		path: "feedbacks",
+		populate: {
+			path: "goodId",
+			model: "Good",
+			select: "_id name",
+			options: { lean: true, _recursed: true },
+		},
+	})
+
 	if (!good) {
 		throw createHttpError(404, "Good not found")
 	}

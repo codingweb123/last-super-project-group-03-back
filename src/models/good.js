@@ -87,6 +87,11 @@ goodSchema.set("toJSON", { virtuals: true })
 goodSchema.set("toObject", { virtuals: true })
 
 goodSchema.pre(["find", "findOne"], function (next) {
+	if (this.options && this.options._recursed) {
+		next()
+		return
+	}
+
 	this.populate("category", "name")
 	this.populate("feedbacks", "rate author description date")
 	next()
