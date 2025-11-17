@@ -34,7 +34,7 @@ export const getCategoriesSchema = {
 }
 
 export const getCategorySchema = {
-		[Segments.PARAMS]: Joi.object({
+	[Segments.PARAMS]: Joi.object({
 		categoryId: Joi.string().custom(objectIdValidator).required(),
 	}),
 }
@@ -57,7 +57,6 @@ export const createFeedbackSchema = {
 			.max(5)
 			.valid(1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5)
 			.required(),
-		category: Joi.string().custom(objectIdValidator).required(),
 		goodId: Joi.string().custom(objectIdValidator).required(),
 	}),
 }
