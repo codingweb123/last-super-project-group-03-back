@@ -128,6 +128,27 @@ export const getGoodById = async (req, res) => {
 			},
 		},
 		{
+			$addFields: {
+				feedbacks: {
+					$map: {
+						input: "$feedbacks",
+						as: "f",
+						in: {
+							_id: "$$f._id",
+							author: "$$f.author",
+							date: "$$f.date",
+							description: "$$f.description",
+							rate: "$$f.rate",
+							goodId: {
+								_id: "$_id",
+								name: "$name",
+							},
+						},
+					},
+				},
+			},
+		},
+		{
 			$project: {
 				name: 1,
 				image: 1,
@@ -145,6 +166,7 @@ export const getGoodById = async (req, res) => {
 					date: 1,
 					description: 1,
 					rate: 1,
+					goodId: 1,
 				},
 			},
 		},
