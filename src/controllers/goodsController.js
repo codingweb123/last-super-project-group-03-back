@@ -42,20 +42,15 @@ export async function getAllGoods(req, res) {
 				from: "categories",
 				localField: "category",
 				foreignField: "_id",
-				as: "categories",
+				as: "category",
 			},
 		},
-		{ $unwind: { path: "$categories", preserveNullAndEmptyArrays: true } },
-		{
-			$addFields: {
-				category: { _id: "$categories._id", name: "$categories.name" },
-			},
-		},
+		{ $unwind: "$category" },
 		{
 			$lookup: {
 				from: "feedbacks",
-				localField: "feedbacks",
-				foreignField: "_id",
+				localField: "_id",
+				foreignField: "goodId",
 				as: "feedbacks",
 			},
 		},
@@ -72,13 +67,17 @@ export async function getAllGoods(req, res) {
 				feedbacks: {
 					$map: {
 						input: "$feedbacks",
-						as: "fb",
+						as: "f",
 						in: {
-							_id: "$$fb._id",
-							rate: "$$fb.rate",
-							author: "$$fb.author",
-							description: "$$fb.description",
-							date: "$$fb.date",
+							_id: "$$f._id",
+							author: "$$f.author",
+							date: "$$f.date",
+							description: "$$f.description",
+							rate: "$$f.rate",
+							goodId: {
+								_id: "$_id",
+								name: "$name",
+							},
 						},
 					},
 				},
