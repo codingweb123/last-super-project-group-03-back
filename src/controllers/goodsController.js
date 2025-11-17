@@ -108,21 +108,56 @@ export async function getAllGoods(req, res) {
 export const getGoodById = async (req, res) => {
 	const { goodId } = req.params
 
-	const good = await Good.findById(goodId)
-
-	await good.populate({
-		path: "feedbacks",
-		populate: {
-			path: "goodId",
-			model: "Good",
-			select: "_id name",
-			options: { lean: true, _recursed: true },
+	const [good] = await Good.aggregate([
+		{ $match: { _id: new mongoose.Types.ObjectId(String(goodId)) } },
+		{
+			$lookup: {
+				from: "categories",
+				localField: "category",
+				foreignField: "_id",
+				as: "category",
+			},
 		},
-	})
+		{ $unwind: "$category" },
+		{
+			$lookup: {
+				from: "feedbacks",
+				localField: "_id",
+				foreignField: "goodId",
+				as: "feedbacks",
+			},
+		},
+		{
+			$project: {
+				name: 1,
+				image: 1,
+				category: { _id: 1, name: 1 },
+				prevDescription: 1,
+				colors: 1,
+				sizes: 1,
+				gender: 1,
+				description: 1,
+				price: 1,
+				characteristics: 1,
+				feedbacks: {
+					_id: 1,
+					author: 1,
+					date: 1,
+					description: 1,
+					rate: 1,
+				},
+			},
+		},
+	])
 
 	if (!good) {
 		throw createHttpError(404, "Good not found")
 	}
+
+	const rates = good.feedbacks.map(f => f.rate).filter(r => r != null)
+	good.stars = rates.length
+		? rates.reduce((a, b) => a + b, 0) / rates.length
+		: 0
 
 	res.status(200).json(good)
 }
