@@ -59,7 +59,23 @@ export async function getAllGoods(req, res) {
 				stars: {
 					$cond: [
 						{ $gt: [{ $size: "$feedbacks" }, 0] },
-						{ $avg: "$feedbacks.rate" },
+						{
+							$divide: [
+								{
+									$round: [
+										{
+											$multiply: [
+												{
+													$avg: "$feedbacks.rate",
+												},
+												2,
+											],
+										},
+									],
+								},
+								2,
+							],
+						},
 						0,
 					],
 				},
@@ -84,6 +100,7 @@ export async function getAllGoods(req, res) {
 			},
 		},
 		{ $sort: sort ? { stars: -1, feedbacksCount: -1, _id: 1 } : { _id: -1 } },
+		{ $project: { feedbacksCount: 0 } },
 		{ $skip: Number(skip) },
 		{ $limit: Number(perPage) },
 	]
@@ -145,6 +162,29 @@ export const getGoodById = async (req, res) => {
 						},
 					},
 				},
+				stars: {
+					$cond: [
+						{ $gt: [{ $size: "$feedbacks" }, 0] },
+						{
+							$divide: [
+								{
+									$round: [
+										{
+											$multiply: [
+												{
+													$avg: "$feedbacks.rate",
+												},
+												2,
+											],
+										},
+									],
+								},
+								2,
+							],
+						},
+						0,
+					],
+				},
 			},
 		},
 		{
@@ -167,6 +207,7 @@ export const getGoodById = async (req, res) => {
 					rate: 1,
 					goodId: 1,
 				},
+				stars: 1,
 			},
 		},
 	])
@@ -174,11 +215,6 @@ export const getGoodById = async (req, res) => {
 	if (!good) {
 		throw createHttpError(404, "Good not found")
 	}
-
-	const rates = good.feedbacks.map(f => f.rate).filter(r => r != null)
-	good.stars = rates.length
-		? rates.reduce((a, b) => a + b, 0) / rates.length
-		: 0
 
 	res.status(200).json(good)
 }
