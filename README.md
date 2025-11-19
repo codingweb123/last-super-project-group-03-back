@@ -5,7 +5,7 @@
 ### *REST API for the Clothica clothing marketplace*
 
 <img src="https://img.shields.io/badge/license-Apache_2.0-green" />
-<img src="https://img.shields.io/badge/language-TypeScript-yellow" />
+<img src="https://img.shields.io/badge/language-JavaScript-yellow" />
 <img src="https://img.shields.io/badge/framework-Node.js-339933" />
 <img src="https://img.shields.io/badge/database-MongoDB-47A248" />
 <img src="https://img.shields.io/badge/ORM-Mongoose-824fff" />
